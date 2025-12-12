@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SuperMots - Jeu de Lettres</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div id="toast-container"
+        class="fixed top-4 left-4 right-4 z-[80] pointer-events-none flex flex-col gap-2 items-center"></div>
+
+    <!-- Main App -->
+    <div id="app"
+        class="w-full h-full flex flex-col relative max-w-md mx-auto md:max-w-4xl shadow-2xl overflow-hidden bg-slate-900">
+
+        <!-- HEADER -->
+        <header id="game-header"
+            class="hidden shrink-0 h-20 flex items-center justify-between px-4 z-20 bg-slate-800 border-b-2 border-slate-700 shadow-lg">
+            <!-- Left: Round info -->
+            <div class="flex flex-col items-start">
+                <span class="text-[10px] uppercase font-bold text-slate-400 leading-none tracking-widest">Manche</span>
+                <span class="text-xl font-black text-white leading-none mt-1">
+                    <span id="round-display">1</span>/<span id="total-rounds-display">5</span>
+                </span>
+            </div>
+
+            <!-- Center: Player name and score -->
+            <div class="flex flex-col items-center justify-center flex-1 px-3">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">C'est au tour de</span>
+                <span id="header-name"
+                    class="font-black text-white text-xl tracking-wide truncate max-w-[150px] text-center">Joueur</span>
+                <span id="header-score" class="font-bold text-blue-400 text-xs">0 pts</span>
+            </div>
+
+            <!-- Right: Avatar -->
+            <div id="header-avatar"
+                class="w-12 h-12 rounded-full flex items-center justify-center border-2 border-blue-400 bg-slate-700 text-white text-xl font-black">
+                <i class="fas fa-user"></i>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 relative overflow-hidden p-4 flex flex-col">
+
+            <!-- SCREEN: HOME -->
+            <div id="screen-home"
+                class="flex-1 flex flex-col items-center justify-start pop-in pt-8 overflow-y-auto hide-scrollbar">
+
+                <!-- Logo -->
+                <div class="text-center mb-8 shrink-0">
+                    <img src="assets/logo-supermots.png" alt="SuperMots" class="w-48 mx-auto drop-shadow-lg">
+                </div>
+
+                <div class="w-full max-w-xs space-y-6 dark-card-panel p-6">
+                    <!-- Players Selection -->
+                    <div>
+                        <label
+                            class="block text-slate-400 text-xs font-bold uppercase mb-3 text-center tracking-widest">Joueurs</label>
+                        <div class="flex gap-2 justify-center bg-slate-800 p-1 rounded-full">
+                            <button onclick="setup.setPlayers(2)" id="btn-p2"
+                                class="flex-1 btn-pill btn-pill-inactive py-3">2</button>
+                            <button onclick="setup.setPlayers(3)" id="btn-p3"
+                                class="flex-1 btn-pill btn-pill-inactive py-3">3</button>
+                            <button onclick="setup.setPlayers(4)" id="btn-p4"
+                                class="flex-1 btn-pill btn-pill-active py-3">4</button>
+                        </div>
+                    </div>
+
+                    <!-- Rounds Selection -->
+                    <div>
+                        <label
+                            class="block text-slate-400 text-xs font-bold uppercase mb-3 text-center tracking-widest">Manches</label>
+                        <div class="flex gap-2 justify-center bg-slate-800 p-1 rounded-full">
+                            <button onclick="setup.setRounds(3)" id="btn-r3"
+                                class="flex-1 btn-pill btn-pill-inactive py-3">3</button>
+                            <button onclick="setup.setRounds(5)" id="btn-r5"
+                                class="flex-1 btn-pill btn-pill-active py-3">5</button>
+                            <button onclick="setup.setRounds(10)" id="btn-r10"
+                                class="flex-1 btn-pill btn-pill-inactive py-3">10</button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col gap-3 mt-6">
+                        <button onclick="setup.startPlayerSetup()"
+                            class="w-full btn-blue-primary py-4 text-xl cursor-pointer">JOUER !</button>
+                        <button onclick="game.openRules()"
+                            class="w-full btn-gray-secondary py-3 text-sm cursor-pointer">
+                            <i class="fas fa-book-open mr-2"></i>Règles du Jeu
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN: PLAYER SETUP (Name entry one by one) -->
+            <div id="screen-player-setup" class="hidden flex-1 flex flex-col items-center justify-center pop-in p-6">
+                <div class="w-full max-w-xs dark-card-panel p-6 slide-up">
+                    <!-- Header -->
+                    <div class="text-center mb-6">
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Configuration</p>
+                        <h2 class="text-2xl font-black text-white">Joueur <span id="setup-player-num">1</span>/<span
+                                id="setup-total-players">4</span></h2>
+                    </div>
+
+                    <!-- Name Input -->
+                    <div class="mb-6">
+                        <input type="text" id="setup-player-name" placeholder="Entrez un prénom"
+                            class="w-full bg-slate-800 border-2 border-slate-600 rounded-xl px-4 py-4 text-white text-center text-lg font-bold focus:outline-none focus:border-blue-500 placeholder-slate-500"
+                            maxlength="15">
+                    </div>
+
+                    <!-- Avatar Selection -->
+                    <div class="mb-6">
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-3 text-center">Avatar
+                            (optionnel)</p>
+                        <div id="avatar-grid" class="grid grid-cols-4 gap-3 justify-items-center">
+                            <button class="avatar-option" data-avatar="fa-user-astronaut"
+                                onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-user-astronaut"></i>
+                            </button>
+                            <button class="avatar-option" data-avatar="fa-user-ninja"
+                                onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-user-ninja"></i>
+                            </button>
+                            <button class="avatar-option" data-avatar="fa-ghost" onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-ghost"></i>
+                            </button>
+                            <button class="avatar-option" data-avatar="fa-robot" onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-robot"></i>
+                            </button>
+                            <button class="avatar-option" data-avatar="fa-dragon" onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-dragon"></i>
+                            </button>
+                            <button class="avatar-option" data-avatar="fa-cat" onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-cat"></i>
+                            </button>
+                            <button class="avatar-option" data-avatar="fa-dog" onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-dog"></i>
+                            </button>
+                            <button class="avatar-option" data-avatar="fa-star" onclick="setup.selectAvatar(this)">
+                                <i class="fas fa-star"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Next Button -->
+                    <button type="button" id="btn-setup-next" onclick="setup.nextPlayer()"
+                        class="w-full btn-blue-primary py-4 text-lg cursor-pointer font-bold">
+                        Suivant <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN: SPIN WHEEL -->
+            <div id="screen-spin" class="hidden flex-1 flex flex-col items-center justify-center pop-in">
+                <div class="mb-8 text-center">
+                    <h2 class="text-2xl text-white font-black mb-2">Manche <span id="spin-round-num">1</span></h2>
+                    <div id="spin-info-bubble"
+                        class="bg-slate-700 px-6 py-2 rounded-full text-blue-400 font-bold shadow-lg inline-block animate-bounce border border-slate-600">
+                        C'est parti !</div>
+                </div>
+                <div class="relative mb-12">
+                    <div class="absolute inset-0 bg-blue-500 rounded-full blur-2xl opacity-20 animate-pulse"></div>
+                    <div id="wheel-char"
+                        class="relative h-48 w-48 flex items-center justify-center bg-slate-800 rounded-full shadow-2xl border-8 border-slate-600 z-10">
+                        <span id="wheel-text" class="text-8xl font-black text-white drop-shadow-md">?</span>
+                    </div>
+                </div>
+                <button id="btn-spin" onclick="game.spinWheel()"
+                    class="w-64 btn-blue-primary text-2xl font-bold py-5 rounded-full">
+                    LANCER <i class="fas fa-dice ml-2"></i>
+                </button>
+            </div>
+
+            <!-- SCREEN: INTERSTITIAL (Pass Phone) -->
+            <div id="screen-interstitial"
+                class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center text-center p-6 pop-in bg-slate-900/98">
+                <div id="interstitial-avatar"
+                    class="w-24 h-24 rounded-full flex items-center justify-center mb-6 border-4 border-blue-400 shadow-2xl text-4xl font-black text-white bg-slate-700">
+                    <i class="fas fa-user"></i>
+                </div>
+                <p class="text-slate-400 text-lg mb-2 font-bold">Passez le téléphone à</p>
+                <h2 id="next-player-name" class="text-4xl font-black text-white mb-10 tracking-wide drop-shadow-lg">
+                    Joueur 1</h2>
+                <button onclick="game.confirmIdentity()" id="btn-confirm-id"
+                    class="w-full max-w-xs btn-blue-primary py-5 text-xl rounded-full font-bold">C'est moi !</button>
+            </div>
+
+            <!-- SCREEN: PLAY BOARD -->
+            <div id="screen-play" class="hidden flex-1 flex flex-col h-full pop-in">
+                <!-- Word Panel -->
+                <div
+                    class="w-full dark-card-panel p-5 flex flex-col items-center justify-center min-h-[120px] relative mb-3">
+                    <div class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-2">LE MOT</div>
+                    <div id="current-word-container" class="flex flex-wrap justify-center gap-2 mb-1"></div>
+                    <div id="word-feedback" class="text-xs font-bold text-red-400 h-4 mt-1"></div>
+                </div>
+
+                <!-- Input Row -->
+                <div class="flex gap-3 items-stretch h-14 mb-3">
+                    <input type="text" id="letter-input" maxlength="1" placeholder="?" autocomplete="off"
+                        class="w-16 h-full text-center text-2xl font-black bg-white border-b-4 border-slate-300 rounded-xl focus:outline-none text-slate-800 focus:border-blue-500 placeholder-slate-300 shadow-lg disabled:bg-slate-200 disabled:text-slate-400"
+                        oninput="game.handleInput()" onkeydown="if(event.key === 'Enter') game.handleMainAction()">
+                    <button id="btn-action-main" onclick="game.handleMainAction()"
+                        class="flex-1 btn-blue-primary text-lg font-black shadow-lg rounded-xl">
+                        PIOCHER
+                    </button>
+                </div>
+
+                <!-- Cards Row -->
+                <div class="w-full bg-slate-800 rounded-2xl p-3 border border-slate-700 mb-3">
+                    <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-2 px-1">Tes Cartes
+                    </div>
+                    <div id="player-hand" class="flex gap-3 overflow-x-auto hide-scrollbar min-h-[85px] py-1 px-1">
+                    </div>
+                </div>
+
+                <!-- Ranking Block -->
+                <div class="w-full bg-slate-800 rounded-2xl p-3 border border-slate-700">
+                    <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-2 px-1">Classement
+                    </div>
+                    <div id="live-ranking" class="grid grid-cols-2 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- SCREEN: END -->
+            <div id="screen-end" class="hidden flex-1 flex flex-col items-center justify-center text-center pop-in p-4">
+                <h1 class="text-5xl text-white font-black mb-8 drop-shadow-lg">PARTIE TERMINÉE !</h1>
+                <div id="final-ranking" class="w-full max-w-sm space-y-3 mb-8 overflow-y-auto max-h-[50vh] pr-2"></div>
+                <button onclick="game.resetGame()" class="w-full btn-blue-primary py-4 text-xl font-bold rounded-full">
+                    REJOUER <i class="fas fa-redo ml-2"></i>
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Rules Modal -->
+    <div id="modal-rules"
+        class="hidden fixed inset-0 z-[70] bg-slate-900/95 backdrop-blur-md flex flex-col justify-center px-4 items-center">
+        <div class="w-full max-w-lg candy-panel p-6 relative max-h-[80vh] overflow-y-auto">
+            <button onclick="game.closeRules()"
+                class="absolute top-4 right-4 text-gray-400 hover:text-purple-600 text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <h2 class="text-3xl font-black text-purple-600 mb-4 text-center">Règles du Jeu</h2>
+
+            <div class="space-y-4 text-gray-600 text-sm leading-relaxed">
+                <p class="font-bold text-lg text-slate-800">
+                    <i class="fas fa-bullseye text-purple-500 mr-2"></i>But du Jeu
+                </p>
+                <p>Complétez le mot central chacun votre tour sans le briser. Le dernier à poser une lettre valide gagne
+                    des points !</p>
+
+                <p class="font-bold text-lg text-slate-800 mt-4">
+                    <i class="fas fa-gamepad text-purple-500 mr-2"></i>Déroulement
+                </p>
+                <ul class="rules-list space-y-1">
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>La roue détermine
+                        la 1ère lettre.</li>
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Chacun pose une
+                        lettre à la suite.</li>
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Utilisez vos
+                        Cartes Bonus pour piéger les autres !</li>
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Si vous ne pouvez
+                        pas jouer : Cliquez sur <strong>"PASSER SON TOUR"</strong> (Vous perdez un bonus).</li>
+                </ul>
+
+                <p class="font-bold text-lg text-slate-800 mt-4">
+                    <i class="fas fa-flag-checkered text-purple-500 mr-2"></i>Finir une Manche
+                </p>
+                <p>Pour gagner, vous devez :</p>
+                <ol class="list-decimal list-inside font-bold text-purple-500">
+                    <li>Sélectionner la carte <span class="text-red-500">FINIR</span>.</li>
+                    <li>Poser votre lettre.</li>
+                    <li>Valider.</li>
+                </ol>
+
+                <div class="bg-yellow-50 border-2 border-yellow-200 p-3 rounded-xl mt-4">
+                    <p class="font-bold text-yellow-700 text-xs uppercase tracking-wider mb-1">
+                        <i class="fas fa-bolt text-yellow-600 mr-2"></i>ASTUCE : LE VOL DE VICTOIRE
+                    </p>
+                    <p class="text-xs text-yellow-800">Si le joueur précédent a oublié de finir un mot valide,
+                        sélectionnez <strong>FINIR</strong> et cliquez sur le bouton sans rien écrire. Vous volez la
+                        victoire !</p>
+                </div>
+            </div>
+
+            <button onclick="game.closeRules()" class="w-full btn-candy btn-purple py-3 mt-6 text-lg font-bold">J'ai
+                compris !</button>
+        </div>
+    </div>
+
+    <!-- Bomb Modal -->
+    <div id="bomb-modal"
+        class="hidden fixed inset-0 z-[60] bg-slate-900/95 backdrop-blur-sm flex flex-col justify-center px-6">
+        <div class="candy-panel p-6 text-center shadow-2xl">
+            <i class="fas fa-bomb text-6xl mb-4 text-purple-600"></i>
+            <h3 class="text-2xl font-black text-slate-800 mb-2">MÉLANGE !</h3>
+            <p class="text-slate-500 text-sm mb-4">Utilise ces lettres :</p>
+            <div id="bomb-source-word"
+                class="text-3xl font-black text-slate-700 tracking-widest mb-6 bg-slate-100 p-3 rounded-xl border-2 border-slate-200">
+            </div>
+            <input type="text" id="bomb-input"
+                class="w-full p-4 text-center text-2xl font-bold bg-white border-4 border-slate-200 rounded-xl text-slate-800 uppercase mb-4 focus:border-purple-500 outline-none"
+                placeholder="NOUVEAU MOT">
+            <div id="bomb-error" class="text-red-500 text-xs font-bold h-4 mb-4"></div>
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('bomb-modal').classList.add('hidden')"
+                    class="flex-1 btn-candy bg-slate-200 text-slate-500 py-3">Annuler</button>
+                <button onclick="game.confirmBomb()" class="flex-1 btn-candy btn-purple py-3">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vote Modal -->
+    <div id="modal-vote-interim"
+        class="hidden fixed inset-0 z-[65] bg-slate-900/98 backdrop-blur-md flex flex-col justify-center px-6 items-center">
+        <div class="w-full max-w-sm dark-card-panel p-6 text-center shadow-2xl">
+            <h3 class="text-lg font-black text-white mb-2 uppercase tracking-widest">VALIDATION</h3>
+            <p class="text-slate-400 mb-4 text-sm">Ce mot existe-t-il ?</p>
+
+            <!-- Word Display -->
+            <div class="bg-slate-800 p-5 rounded-2xl mb-4 border border-slate-600">
+                <div id="interim-word" class="text-3xl font-black text-white break-all mb-2">MOT</div>
+                <div class="text-xs text-slate-400">Proposé par : <span id="interim-author"
+                        class="text-blue-400 font-bold">Joueur</span></div>
+            </div>
+
+            <!-- Dictionary Check -->
+            <div id="dict-check-result" class="mb-4 p-3 rounded-xl bg-slate-800 border border-slate-600">
+                <div class="flex items-center justify-center gap-2">
+                    <i id="dict-icon" class="fas fa-spinner fa-spin text-slate-400"></i>
+                    <span id="dict-text" class="text-sm font-bold text-slate-400">Vérification...</span>
+                </div>
+            </div>
+
+            <!-- Anonymous Toggle -->
+            <div
+                class="flex items-center justify-center gap-3 mb-6 bg-slate-800 p-2 rounded-xl border border-slate-600">
+                <span class="text-sm font-bold text-slate-400">Public</span>
+                <div class="relative inline-block w-12 h-6 align-middle select-none transition duration-200 ease-in">
+                    <input type="checkbox" name="toggle" id="anon-toggle"
+                        class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-slate-500 appearance-none cursor-pointer" />
+                    <label for="anon-toggle"
+                        class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-600 cursor-pointer"></label>
+                </div>
+                <span class="text-sm font-bold text-slate-400">Anonyme <i class="fas fa-user-secret ml-1"></i></span>
+            </div>
+
+            <!-- Vote Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="game.castInterimVote(false)"
+                    class="py-4 bg-red-500 hover:bg-red-600 text-white font-bold text-lg rounded-xl transition">
+                    NON <i class="fas fa-times ml-2"></i>
+                </button>
+                <button onclick="game.castInterimVote(true)"
+                    class="py-4 bg-green-500 hover:bg-green-600 text-white font-bold text-lg rounded-xl transition">
+                    OUI <i class="fas fa-check ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="modal-report"
+        class="hidden fixed inset-0 z-[68] bg-slate-900/95 backdrop-blur-md flex flex-col justify-center px-6 items-center">
+        <div class="w-full max-w-md candy-panel p-6 text-center relative overflow-hidden shadow-2xl">
+            <div class="absolute top-0 left-0 w-full h-4 bg-slate-200" id="report-header-bar"></div>
+            <h3 class="text-2xl font-black text-slate-800 mt-4 mb-1">BILAN</h3>
+            <p class="text-slate-400 text-xs uppercase font-bold tracking-widest mb-6">Ton mot précédent</p>
+            <div class="text-5xl font-black mb-2 text-purple-600" id="report-word">MOT</div>
+            <div class="text-xl font-bold mb-6 px-4 py-2 rounded-lg inline-block" id="report-status">VALIDÉ</div>
+            <div class="bg-slate-50 rounded-xl p-4 text-left space-y-2 max-h-48 overflow-y-auto mb-6 border-2 border-slate-100"
+                id="report-list"></div>
+            <button onclick="game.closeReport()" class="w-full btn-candy btn-purple py-3 text-lg font-bold">OK, Je joue
+                !</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/setup.js"></script>
+    <script src="js/game.js"></script>
+</body>
+
+</html>

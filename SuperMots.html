@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Champion des Mots - V25 (No Emojis)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --app-height: 100dvh;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            height: var(--app-height);
+            overflow: hidden;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+
+        h1,
+        h2,
+        h3,
+        button,
+        .candy-font {
+            font-family: 'Fredoka One', cursive;
+        }
+
+
+        /* --- UI KIT --- */
+        .candy-panel {
+            background: #ffffff;
+            border-radius: 24px;
+            border: 4px solid #e2e8f0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+
+        .btn-candy {
+            border: none;
+            border-bottom: 5px solid rgba(0, 0, 0, 0.2);
+            border-radius: 14px;
+            transition: all 0.1s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-candy:active:not(:disabled) {
+            border-bottom-width: 0px;
+            transform: translateY(5px);
+        }
+
+        .btn-candy:disabled {
+            opacity: 0.5;
+            filter: grayscale(80%);
+            cursor: not-allowed;
+            border-bottom: 5px solid rgba(0, 0, 0, 0.1);
+            background-color: #334155;
+            color: #94a3b8;
+            transform: none;
+        }
+
+
+        /* --- SELECTED STATE (FLAT) --- */
+        .card-selected {
+            border-bottom-width: 0px !important;
+            transform: translateY(5px) !important;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+            filter: brightness(1.1);
+            border: 3px solid #FCD34D !important;
+        }
+
+
+        /* Colors */
+        .btn-primary {
+            background: #F43F5E;
+            color: white;
+            border-color: #9F1239;
+        }
+
+        .btn-blue {
+            background: #3B82F6;
+            color: white;
+            border-color: #1D4ED8;
+        }
+
+        .btn-yellow {
+            background: #F59E0B;
+            color: white;
+            border-color: #B45309;
+        }
+
+        .btn-purple {
+            background: #8B5CF6;
+            color: white;
+            border-color: #5B21B6;
+        }
+
+        .btn-green {
+            background: #10B981;
+            color: white;
+            border-color: #047857;
+        }
+
+        .btn-orange {
+            background: #F97316;
+            color: white;
+            border-color: #C2410C;
+        }
+
+        .btn-white {
+            background: #ffffff;
+            color: #8B5CF6;
+            border-color: #e5e7eb;
+        }
+
+
+        /* Theme Backgrounds for Header */
+        .bg-header-blue {
+            background: linear-gradient(to right, #3B82F6, #2563EB);
+        }
+
+        .bg-header-pink {
+            background: linear-gradient(to right, #F43F5E, #E11D48);
+        }
+
+        .bg-header-green {
+            background: linear-gradient(to right, #10B981, #059669);
+        }
+
+        .bg-header-yellow {
+            background: linear-gradient(to right, #F59E0B, #D97706);
+        }
+
+        .bg-header-purple {
+            background: linear-gradient(to right, #8B5CF6, #7C3AED);
+        }
+
+        .bg-header-default {
+            background: #1e293b;
+        }
+
+
+        .text-shadow-pop {
+            text-shadow: 0px 4px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .letter-tile {
+            background: linear-gradient(to bottom, #ffffff, #f1f5f9);
+            border-radius: 12px;
+            border-bottom: 4px solid #cbd5e1;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            color: #475569;
+        }
+
+
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #10B981;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #10B981;
+        }
+
+        .rules-list li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <div id="toast-container"
+        class="fixed top-4 left-4 right-4 z-[80] pointer-events-none flex flex-col gap-2 items-center"></div>
+
+
+    <div id="app"
+        class="w-full h-full flex flex-col relative max-w-md mx-auto md:max-w-4xl shadow-2xl overflow-hidden bg-slate-900">
+
+
+        <!-- HEADER -->
+        <header id="game-header"
+            class="hidden shrink-0 h-24 flex items-center justify-between px-6 z-20 bg-header-default border-b-4 border-black/20 shadow-lg transition-colors duration-500">
+            <div class="flex flex-col items-start w-1/4">
+                <span
+                    class="text-[10px] uppercase font-bold text-white/60 block leading-none tracking-widest">Manche</span>
+                <span class="text-2xl font-black text-white leading-none mt-1"><span id="round-display">1</span>/<span
+                        id="total-rounds-display">5</span></span>
+            </div>
+            <div class="flex flex-col items-center justify-center flex-1 px-2">
+                <div class="bg-black/10 px-4 py-1 rounded-t-xl">
+                    <span class="text-[10px] font-bold text-white/80 uppercase tracking-widest">C'EST AU TOUR DE</span>
+                </div>
+                <span id="header-name"
+                    class="font-black text-white text-3xl tracking-wide drop-shadow-md truncate w-full text-center">Joueur</span>
+                <div class="bg-black/20 px-3 py-0.5 rounded-full mt-1">
+                    <span id="header-score" class="font-bold text-white/90 text-xs">0 pts</span>
+                </div>
+            </div>
+            <div class="w-1/4"></div>
+        </header>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 relative overflow-hidden p-4 flex flex-col">
+
+            <!-- SCREEN 1: SETUP -->
+            <div id="screen-home"
+                class="flex-1 flex flex-col items-center justify-start pop-in pt-8 overflow-y-auto hide-scrollbar">
+                <div class="text-center mb-8 shrink-0">
+                    <h1 class="text-6xl text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-500 font-black tracking-wide drop-shadow-lg"
+                        style="text-shadow: 3px 3px 0px rgba(255,255,255,0.1);">SUPER MOTS</h1>
+                </div>
+
+
+                <div class="w-full max-w-xs space-y-6 candy-panel p-6 bg-slate-800 border-slate-700">
+                    <!-- Players -->
+                    <div>
+                        <label class="block text-slate-400 text-xs font-bold uppercase mb-2 text-center">Joueurs</label>
+                        <div class="flex gap-2">
+                            <button onclick="setup.setPlayers(2)" id="btn-p2"
+                                class="flex-1 btn-candy btn-white">2</button>
+                            <button onclick="setup.setPlayers(3)" id="btn-p3"
+                                class="flex-1 btn-candy btn-white">3</button>
+                            <button onclick="setup.setPlayers(4)" id="btn-p4"
+                                class="flex-1 btn-candy btn-white">4</button>
+                        </div>
+                    </div>
+                    <!-- Names -->
+                    <div>
+                        <label class="block text-slate-400 text-xs font-bold uppercase mb-2 text-center">Prénoms</label>
+                        <div id="player-inputs" class="space-y-3"></div>
+                    </div>
+                    <!-- Rounds -->
+                    <div>
+                        <label class="block text-slate-400 text-xs font-bold uppercase mb-2 text-center">Manches</label>
+                        <div class="flex gap-3 justify-center bg-slate-700 p-1 rounded-xl">
+                            <button onclick="setup.setRounds(3)" id="btn-r3"
+                                class="w-12 h-12 rounded-xl font-bold text-slate-400 transition hover:bg-slate-600">3</button>
+                            <button onclick="setup.setRounds(5)" id="btn-r5"
+                                class="w-12 h-12 rounded-xl font-bold bg-slate-600 text-white shadow-md">5</button>
+                            <button onclick="setup.setRounds(10)" id="btn-r10"
+                                class="w-12 h-12 rounded-xl font-bold text-slate-400 transition hover:bg-slate-600">10</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 mt-4">
+                        <button onclick="game.init()"
+                            class="w-full btn-candy btn-purple py-4 text-xl font-bold shadow-xl">JOUER !</button>
+                        <button onclick="game.openRules()"
+                            class="w-full btn-candy bg-slate-700 text-slate-300 py-3 text-sm font-bold"><i
+                                class="fas fa-book-open mr-2"></i>Règles du Jeu</button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- SCREEN 2: SPIN -->
+            <div id="screen-spin" class="hidden flex-1 flex flex-col items-center justify-center pop-in">
+                <div class="mb-8 text-center">
+                    <h2 class="text-2xl text-white mb-2">Manche <span id="spin-round-num">1</span></h2>
+                    <div id="spin-info-bubble"
+                        class="bg-slate-800 px-6 py-2 rounded-full text-purple-400 font-bold shadow-lg inline-block animate-bounce border border-slate-700">
+                        C'est parti !</div>
+                </div>
+                <div class="relative mb-12">
+                    <div class="absolute inset-0 bg-purple-500 rounded-full blur-2xl opacity-20 animate-pulse"></div>
+                    <div id="wheel-char"
+                        class="relative h-48 w-48 flex items-center justify-center bg-slate-800 rounded-full shadow-2xl border-8 border-slate-700 z-10">
+                        <span id="wheel-text" class="text-8xl font-black text-white drop-shadow-md">?</span>
+                    </div>
+                </div>
+                <button id="btn-spin" onclick="game.spinWheel()"
+                    class="w-64 btn-candy btn-yellow text-2xl font-bold py-5 pulse-strong">LANCER <i
+                        class="fas fa-dice ml-2"></i></button>
+            </div>
+
+
+            <!-- SCREEN 3: INTERSTITIAL -->
+            <div id="screen-interstitial"
+                class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center text-center p-6 pop-in bg-slate-900/95">
+                <i class="fas fa-user-secret text-6xl mb-6 text-purple-200"></i>
+                <p class="text-slate-400 text-xl mb-2 font-bold">Passez le téléphone à</p>
+                <h2 id="next-player-name" class="text-5xl font-black text-white mb-12 tracking-wide drop-shadow-lg">
+                    Joueur 1</h2>
+                <button onclick="game.confirmIdentity()" id="btn-confirm-id"
+                    class="w-full max-w-xs btn-candy btn-primary py-5 text-2xl border-4 border-white/10">C'est moi
+                    !</button>
+            </div>
+
+
+            <!-- SCREEN 4: PLAY BOARD -->
+            <div id="screen-play" class="hidden flex-1 flex flex-col h-full pop-in">
+                <div class="flex flex-col items-center justify-start pt-6">
+                    <!-- WORD PANEL -->
+                    <div
+                        class="w-full candy-panel p-6 flex flex-col items-center justify-center min-h-[150px] relative mb-6">
+                        <div class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-3">LE MOT</div>
+                        <div id="current-word-container" class="flex flex-wrap justify-center gap-2 mb-1"></div>
+                        <div id="word-feedback" class="text-xs font-bold text-red-500 h-4 mt-2"></div>
+                    </div>
+                </div>
+
+
+                <!-- INPUT & CARDS -->
+                <div class="flex-1 flex flex-col justify-start space-y-4">
+                    <div class="flex gap-3 items-stretch h-20">
+                        <!-- Input -->
+                        <input type="text" id="letter-input" maxlength="1" placeholder="?" autocomplete="off"
+                            class="w-24 h-full text-center text-4xl font-black bg-white border-b-8 border-gray-200 rounded-2xl focus:outline-none text-slate-800 focus:border-purple-500 placeholder-gray-300 shadow-lg disabled:bg-gray-200 disabled:text-gray-400"
+                            oninput="game.handleInput()" onkeydown="if(event.key === 'Enter') game.handleMainAction()">
+
+
+                        <!-- MAIN BUTTON -->
+                        <button id="btn-action-main" onclick="game.handleMainAction()"
+                            class="flex-1 btn-candy btn-primary text-xl font-black shadow-lg">
+                            PIOCHER
+                        </button>
+                    </div>
+
+
+                    <!-- Cards Row -->
+                    <div class="w-full bg-slate-800/50 rounded-2xl p-3 border border-slate-700">
+                        <div class="flex justify-between items-center mb-2 px-1">
+                            <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Tes Cartes</div>
+                        </div>
+                        <div id="player-hand"
+                            class="flex space-x-3 overflow-x-auto hide-scrollbar min-h-[100px] py-2 px-1"></div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- SCREEN 5: END -->
+            <div id="screen-end" class="hidden flex-1 flex flex-col items-center justify-center text-center pop-in p-4">
+                <h1
+                    class="text-6xl text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 to-orange-500 font-black mb-8 drop-shadow-sm">
+                    FINIE !</h1>
+                <div id="final-ranking" class="w-full max-w-sm space-y-3 mb-8 overflow-y-auto max-h-[50vh] pr-2"></div>
+                <button onclick="game.resetGame()" class="w-full btn-candy btn-yellow py-4 text-xl font-bold">REJOUER <i
+                        class="fas fa-redo ml-2"></i></button>
+            </div>
+
+
+        </main>
+    </div>
+
+
+    <!-- MODALS -->
+
+    <!-- RULES MODAL -->
+    <div id="modal-rules"
+        class="hidden fixed inset-0 z-[70] bg-slate-900/95 backdrop-blur-md flex flex-col justify-center px-4 items-center">
+        <div class="w-full max-w-lg candy-panel p-6 relative max-h-[80vh] overflow-y-auto">
+            <button onclick="game.closeRules()"
+                class="absolute top-4 right-4 text-gray-400 hover:text-purple-600 text-2xl"><i
+                    class="fas fa-times"></i></button>
+
+            <h2 class="text-3xl font-black text-purple-600 mb-4 text-center">Règles du Jeu</h2>
+
+            <div class="space-y-4 text-gray-600 text-sm leading-relaxed">
+                <p class="font-bold text-lg text-slate-800"><i class="fas fa-bullseye text-purple-500 mr-2"></i> But du
+                    Jeu</p>
+                <p>Complétez le mot central chacun votre tour sans le briser. Le dernier à poser une lettre valide gagne
+                    des points !</p>
+
+
+                <p class="font-bold text-lg text-slate-800 mt-4"><i class="fas fa-gamepad text-purple-500 mr-2"></i>
+                    Déroulement</p>
+                <ul class="rules-list space-y-1">
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>La roue détermine
+                        la 1ère lettre.</li>
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Chacun pose une
+                        lettre à la suite.</li>
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Utilisez vos
+                        Cartes Bonus pour piéger les autres !</li>
+                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Si vous ne pouvez
+                        pas jouer : Cliquez sur <strong>"PASSER SON TOUR"</strong> (Vous perdez un bonus).</li>
+                </ul>
+
+
+                <p class="font-bold text-lg text-slate-800 mt-4"><i
+                        class="fas fa-flag-checkered text-purple-500 mr-2"></i> Finir une Manche</p>
+                <p>Pour gagner, vous devez :</p>
+                <ol class="list-decimal list-inside font-bold text-purple-500">
+                    <li>Sélectionner la carte <span class="text-red-500">FINIR</span>.</li>
+                    <li>Poser votre lettre.</li>
+                    <li>Valider.</li>
+                </ol>
+
+                <div class="bg-yellow-50 border-2 border-yellow-200 p-3 rounded-xl mt-4">
+                    <p class="font-bold text-yellow-700 text-xs uppercase tracking-wider mb-1"><i
+                            class="fas fa-bolt text-yellow-600 mr-2"></i> ASTUCE : LE VOL DE VICTOIRE</p>
+                    <p class="text-xs text-yellow-800">Si le joueur précédent a oublié de finir un mot valide,
+                        sélectionnez <strong>FINIR</strong> et cliquez sur le bouton sans rien écrire. Vous volez la
+                        victoire !</p>
+                </div>
+            </div>
+
+
+            <button onclick="game.closeRules()" class="w-full btn-candy btn-purple py-3 mt-6 text-lg font-bold">J'ai
+                compris !</button>
+        </div>
+    </div>
+
+
+    <div id="bomb-modal"
+        class="hidden fixed inset-0 z-[60] bg-slate-900/95 backdrop-blur-sm flex flex-col justify-center px-6">
+        <div class="candy-panel p-6 text-center shadow-2xl">
+            <i class="fas fa-bomb text-6xl mb-4 text-purple-600"></i>
+            <h3 class="text-2xl font-black text-slate-800 mb-2">MÉLANGE !</h3>
+            <p class="text-slate-500 text-sm mb-4">Utilise ces lettres :</p>
+            <div id="bomb-source-word"
+                class="text-3xl font-black text-slate-700 tracking-widest mb-6 bg-slate-100 p-3 rounded-xl border-2 border-slate-200">
+            </div>
+            <input type="text" id="bomb-input"
+                class="w-full p-4 text-center text-2xl font-bold bg-white border-4 border-slate-200 rounded-xl text-slate-800 uppercase mb-4 focus:border-purple-500 outline-none"
+                placeholder="NOUVEAU MOT">
+            <div id="bomb-error" class="text-red-500 text-xs font-bold h-4 mb-4"></div>
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('bomb-modal').classList.add('hidden')"
+                    class="flex-1 btn-candy bg-slate-200 text-slate-500 py-3">Annuler</button>
+                <button onclick="game.confirmBomb()" class="flex-1 btn-candy btn-purple py-3">Valider</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="modal-vote-interim"
+        class="hidden fixed inset-0 z-[65] bg-slate-900/95 backdrop-blur-md flex flex-col justify-center px-6 items-center">
+        <div class="w-full max-w-md candy-panel p-8 text-center shadow-2xl">
+            <h3 class="text-xl font-black text-slate-800 mb-2 uppercase tracking-widest">VALIDATION</h3>
+            <p class="text-slate-500 mb-4 text-sm">Ce mot existe-t-il ?</p>
+            <div class="bg-slate-100 p-6 rounded-2xl mb-6 border-2 border-slate-200">
+                <div id="interim-word" class="text-4xl font-black text-slate-800 break-all mb-2">MOT</div>
+                <div class="text-xs text-slate-400">Auteur : <span id="interim-author"
+                        class="text-purple-600 font-bold">Joueur</span></div>
+            </div>
+            <div class="flex items-center justify-center gap-3 mb-8 bg-slate-100 p-2 rounded-xl">
+                <span class="text-sm font-bold text-slate-500">Public</span>
+                <div class="relative inline-block w-12 h-6 align-middle select-none transition duration-200 ease-in">
+                    <input type="checkbox" name="toggle" id="anon-toggle"
+                        class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-slate-300 appearance-none cursor-pointer" />
+                    <label for="anon-toggle"
+                        class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-300 cursor-pointer"></label>
+                </div>
+                <span class="text-sm font-bold text-slate-500">Anonyme <i class="fas fa-user-secret ml-1"></i></span>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="game.castInterimVote(false)"
+                    class="py-4 btn-candy bg-red-500 text-white font-bold text-xl border-red-700">NON <i
+                        class="fas fa-times ml-2"></i></button>
+                <button onclick="game.castInterimVote(true)"
+                    class="py-4 btn-candy btn-green text-white font-bold text-xl">OUI <i
+                        class="fas fa-check ml-2"></i></button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="modal-report"
+        class="hidden fixed inset-0 z-[68] bg-slate-900/95 backdrop-blur-md flex flex-col justify-center px-6 items-center">
+        <div class="w-full max-w-md candy-panel p-6 text-center relative overflow-hidden shadow-2xl">
+            <div class="absolute top-0 left-0 w-full h-4 bg-slate-200" id="report-header-bar"></div>
+            <h3 class="text-2xl font-black text-slate-800 mt-4 mb-1">BILAN</h3>
+            <p class="text-slate-400 text-xs uppercase font-bold tracking-widest mb-6">Ton mot précédent</p>
+            <div class="text-5xl font-black mb-2 text-purple-600" id="report-word">MOT</div>
+            <div class="text-xl font-bold mb-6 px-4 py-2 rounded-lg inline-block" id="report-status">VALIDÉ</div>
+            <div class="bg-slate-50 rounded-xl p-4 text-left space-y-2 max-h-48 overflow-y-auto mb-6 border-2 border-slate-100"
+                id="report-list"></div>
+            <button onclick="game.closeReport()" class="w-full btn-candy btn-purple py-3 text-lg font-bold">OK, Je joue
+                !</button>
+        </div>
+    </div>
+
+
+    <script>
+        const COLORS = [
+            { name: 'blue', header: 'bg-header-blue', btn: 'btn-blue', bg: 'bg-blue-500', hex: '#3B82F6' },
+            { name: 'pink', header: 'bg-header-pink', btn: 'btn-primary', bg: 'bg-pink-500', hex: '#F43F5E' },
+            { name: 'green', header: 'bg-header-green', btn: 'btn-green', bg: 'bg-green-500', hex: '#10B981' },
+            { name: 'yellow', header: 'bg-header-yellow', btn: 'btn-yellow', bg: 'bg-yellow-500', hex: '#F59E0B' },
+            { name: 'purple', header: 'bg-header-purple', btn: 'btn-purple', bg: 'bg-purple-500', hex: '#8B5CF6' }
+        ];
+
+
+        const CARD_TYPES = {
+            REVERSE: { id: 'REVERSE', label: 'Inverse', icon: 'fa-exchange-alt', color: 'btn-blue', short: 'Sens' },
+            SKIP: { id: 'SKIP', label: 'Bloque', icon: 'fa-ban', color: 'btn-orange', short: 'Stop' },
+            DOUBLE: { id: 'DOUBLE', label: 'Double', icon: 'fa-angle-double-up', color: 'btn-yellow', short: 'x2' },
+            REMOVE: { id: 'REMOVE', label: 'Gomme', icon: 'fa-eraser', color: 'bg-slate-300 text-slate-600 border-slate-400', short: '-1' },
+            BOMB: { id: 'BOMB', label: 'Bombe', icon: 'fa-bomb', color: 'btn-purple', short: 'Mix' },
+            FINISH: { id: 'FINISH', label: 'FINIR', icon: 'fa-flag-checkered', color: 'btn-primary', short: 'FIN' },
+            LETTER: { id: 'LETTER', label: 'Lettre', icon: '', color: 'btn-orange', short: '' }
+        };
+
+
+        const getEl = (id) => document.getElementById(id);
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+
+        function showToast(msg, type = 'info') {
+            const div = document.createElement('div');
+            let bg = type === 'success' ? 'bg-green-500' : (type === 'error' ? 'bg-red-500' : 'bg-slate-600');
+            div.className = `px-6 py-3 rounded-full shadow-xl text-white font-bold border-2 border-white toast-anim ${bg}`;
+            div.innerHTML = msg;
+            getEl('toast-container').appendChild(div);
+            setTimeout(() => div.remove(), 4500);
+        }
+
+
+        function triggerConfetti() {
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+        }
+
+
+        /* --- SETUP --- */
+        const setup = {
+            players: 4,
+            rounds: 5,
+            init() { this.renderInputs(); this.updateButtons(); this.updateRoundsUI(); },
+            renderInputs() {
+                const container = getEl('player-inputs');
+                if (!container) return;
+                container.innerHTML = '';
+                for (let i = 1; i <= this.players; i++) {
+                    const val = getEl(`p-name-${i}`)?.value || `Joueur ${i}`;
+                    const div = document.createElement('div');
+                    // Clean white style without numbers
+                    div.className = "flex items-center bg-white rounded-xl px-4 py-3 border-2 border-purple-100 shadow-sm";
+                    div.innerHTML = `
+                        <input type="text" id="p-name-${i}" value="${val}"
+                            class="bg-transparent border-none text-purple-600 font-bold focus:outline-none w-full text-center placeholder-purple-300 text-lg"
+                            onfocus="if(this.value.startsWith('Joueur')) this.value=''">
+                    `;
+                    container.appendChild(div);
+                }
+            },
+            setPlayers(n) { this.players = n; this.updateButtons(); this.renderInputs(); },
+            setRounds(n) { this.rounds = n; this.updateRoundsUI(); },
+            updateButtons() {
+                [2, 3, 4].forEach(i => {
+                    const el = getEl(`btn-p${i}`);
+                    // White button with Purple Text when selected
+                    if (el) el.className = i === this.players ? "flex-1 btn-candy bg-white text-purple-600 font-black border-b-4 border-purple-200 transform scale-105" : "flex-1 btn-candy bg-slate-700/50 text-slate-300 font-bold opacity-70 border-none";
+                });
+            },
+            updateRoundsUI() {
+                [3, 5, 10].forEach(i => {
+                    const el = getEl(`btn-r${i}`);
+                    if (el) el.className = i === this.rounds ? "w-12 h-12 rounded-xl font-black bg-white text-purple-600 shadow-md border-b-4 border-purple-200 transform scale-110" : "w-12 h-12 rounded-xl font-bold text-slate-300 bg-slate-700/50 transition opacity-70";
+                });
+            }
+        };
+
+
+        /* --- GAME --- */
+        class Game {
+            constructor() {
+                this.players = [];
+                this.round = 1;
+                this.currentPlayerIndex = 0;
+                this.direction = 1;
+                this.currentWord = "";
+                this.lastPlayerIndex = -1;
+                this.lettersToPlay = 1;
+                this.pendingReview = null;
+                this.isFinalVotingPhase = false;
+                this.letterBag = [];
+                this.selectedCardIndex = -1;
+            }
+
+
+            init() {
+                this.maxRounds = setup.rounds;
+                this.players = [];
+                const shuffledColors = [...COLORS].sort(() => Math.random() - 0.5);
+                for (let i = 0; i < setup.players; i++) {
+                    const el = getEl(`p-name-${i + 1}`);
+                    const name = el ? (el.value.trim() || `Joueur ${i + 1}`) : `Joueur ${i + 1}`;
+                    this.players.push({
+                        id: i, name: name, score: 0, hand: [], active: true, folded: false,
+                        color: shuffledColors[i % shuffledColors.length],
+                        pendingReport: null
+                    });
+                }
+                getEl('total-rounds-display').innerText = this.maxRounds;
+                const h = getEl('game-header');
+                h.classList.remove('hidden');
+                h.classList.add('flex');
+
+                this.round = 1;
+                this.letterBag = [];
+                this.isFinalVotingPhase = false;
+                this.pendingReview = null;
+                this.startRound();
+                this.updateUI();
+            }
+
+
+            openRules() { getEl('modal-rules').classList.remove('hidden'); }
+            closeRules() { getEl('modal-rules').classList.add('hidden'); }
+
+
+            resetGame() {
+                this.round = 1;
+                this.currentWord = "";
+                getEl('game-header').classList.add('hidden');
+                getEl('game-header').classList.remove('flex');
+                this.showScreen('screen-home');
+                setup.init();
+            }
+
+
+            getUniqueStartLetter() {
+                if (this.letterBag.length === 0) this.letterBag = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+                const idx = Math.floor(Math.random() * this.letterBag.length);
+                return this.letterBag.splice(idx, 1)[0];
+            }
+
+
+            startRound() {
+                if (this.round === 1) {
+                    this.currentPlayerIndex = Math.floor(Math.random() * this.players.length);
+                    const bubble = getEl('spin-info-bubble');
+                    if (bubble) bubble.innerText = "Tirage au sort...";
+                } else {
+                    this.currentPlayerIndex = (this.lastPlayerIndex + 1) % this.players.length;
+                    const bubble = getEl('spin-info-bubble');
+                    if (bubble) bubble.innerText = `Tour de ${this.players[this.currentPlayerIndex].name}`;
+                }
+                this.currentWord = "";
+                this.direction = 1;
+                this.lettersToPlay = 1;
+                this.lastPlayerIndex = -1;
+                this.selectedCardIndex = -1;
+                this.players.forEach(p => { p.folded = false; p.active = true; this.dealCards(p); });
+                getEl('round-display').innerText = this.round;
+                const spinNum = getEl('spin-round-num');
+                if (spinNum) spinNum.innerText = this.round;
+                this.showScreen('screen-spin');
+            }
+
+
+            dealCards(player) {
+                const deckPool = ['REVERSE', 'SKIP', 'DOUBLE', 'REMOVE', 'BOMB', 'REVERSE', 'SKIP'];
+                let hand = [];
+                const shuffledDeck = [...deckPool].sort(() => Math.random() - 0.5);
+                for (let i = 0; i < 3; i++) {
+                    const typeKey = shuffledDeck[i] || deckPool[Math.floor(Math.random() * deckPool.length)];
+                    hand.push(CARD_TYPES[typeKey]);
+                }
+                hand.push(CARD_TYPES.FINISH);
+                player.hand = hand;
+            }
+
+
+            async spinWheel() {
+                const wheelText = getEl('wheel-char')?.querySelector('span');
+                const btn = getEl('btn-spin');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50');
+                }
+                const targetChar = this.getUniqueStartLetter();
+                const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                const popScale = () => { if (wheelText) { wheelText.style.transform = "scale(1.3)"; setTimeout(() => wheelText.style.transform = "scale(1)", 50); } };
+                let speed = 50;
+                let steps = 0;
+                while (speed < 600) {
+                    if (wheelText) wheelText.innerText = alphabet[Math.floor(Math.random() * 26)];
+                    popScale();
+                    await wait(speed);
+                    steps++;
+                    if (steps > 10) speed *= 1.1;
+                }
+                if (wheelText) {
+                    wheelText.innerText = targetChar;
+                    wheelText.style.color = "#FFEB3B";
+                    wheelText.style.textShadow = "0 0 20px orange";
+                }
+                triggerConfetti();
+                await wait(1500);
+                if (wheelText) {
+                    wheelText.style.color = "white";
+                    wheelText.style.textShadow = "none";
+                }
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                }
+                this.currentWord = targetChar;
+                this.showScreen('screen-interstitial');
+            }
+
+
+            showScreen(screenId) {
+                document.querySelectorAll('main > div').forEach(div => { if (div && !div.id.includes('modal')) div.classList.add('hidden'); });
+                const screen = getEl(screenId);
+                if (screen) screen.classList.remove('hidden');
+
+                if (screenId === 'screen-play') {
+                    if (this.checkVoteRequired()) return;
+                    const p = this.players[this.currentPlayerIndex];
+                    if (p.pendingReport) {
+                        this.showReport(p.pendingReport);
+                        return;
+                    }
+                    this.selectedCardIndex = -1;
+                    this.updateUI();
+                    setTimeout(() => { const el = getEl('letter-input'); if (el) el.focus(); }, 100);
+                }
+
+                if (screenId === 'screen-interstitial') {
+                    const p = this.players[this.currentPlayerIndex];
+                    const avatar = getEl('interstitial-avatar');
+                    const btn = getEl('btn-confirm-id');
+                    const nameEl = getEl('next-player-name');
+
+                    if (this.isFinalVotingPhase) {
+                        if (avatar) {
+                            avatar.innerHTML = '<i class="fas fa-box-open"></i>';
+                            avatar.className = `w-24 h-24 rounded-full flex items-center justify-center mb-6 border-4 border-white shadow-2xl bg-gray-700 text-4xl text-white`;
+                        }
+                        if (nameEl) nameEl.innerText = p.name;
+                        if (btn) {
+                            btn.innerText = "Voter";
+                            btn.className = "w-full max-w-xs btn-candy bg-slate-500 text-white py-5 text-2xl";
+                        }
+                    } else {
+                        if (nameEl) nameEl.innerText = p.name;
+                        if (avatar) {
+                            avatar.className = `w-24 h-24 rounded-full flex items-center justify-center mb-6 border-4 border-white shadow-2xl text-4xl font-black text-white ${p.color.bg}`;
+                            avatar.innerText = p.name.charAt(0);
+                        }
+                        if (btn) {
+                            let btnColorClass = p.color.btn;
+                            btn.className = `w-full max-w-xs btn-candy py-5 text-2xl text-white ${btnColorClass}`;
+                            btn.innerText = "C'est moi !";
+                        }
+                    }
+                }
+            }
+
+
+            updateUI() {
+                const p = this.players[this.currentPlayerIndex];
+                const actionBtn = getEl('btn-action-main');
+                const inputEl = getEl('letter-input');
+                const wordContainer = getEl('current-word-container');
+
+                const header = getEl('game-header');
+                if (header) {
+                    header.className = `hidden shrink-0 h-24 flex items-center justify-between px-6 z-20 backdrop-blur-md border-b-4 border-black/20 rounded-b-3xl shadow-sm mx-2 mt-2 transition-all ${p.color.header}`;
+                    header.classList.remove('hidden');
+                    header.classList.add('flex');
+                }
+
+
+                if (wordContainer) {
+                    wordContainer.innerHTML = "";
+                    const letters = this.currentWord.split('');
+                    if (letters.length === 0) wordContainer.innerHTML = `<span class="text-4xl font-black text-gray-300 opacity-50">...</span>`;
+                    else letters.forEach(l => {
+                        const tile = document.createElement('div');
+                        tile.className = "letter-tile w-10 h-12 flex items-center justify-center text-2xl font-black pop-in";
+                        tile.innerText = l;
+                        wordContainer.appendChild(tile);
+                    });
+                }
+
+
+                const hName = getEl('header-name');
+                if (hName) hName.innerText = p.name;
+                const hScore = getEl('header-score');
+                if (hScore) hScore.innerText = `${p.score} pts`;
+
+
+                const hasInput = inputEl.value.trim().length > 0;
+                let isFinishSelected = this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'FINISH';
+                let isDoubleSelected = this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'DOUBLE';
+
+                // Adjust input maxlength based on card selection
+                inputEl.maxLength = isDoubleSelected ? 2 : 1;
+
+
+                if (hasInput) {
+                    inputEl.disabled = false;
+                    inputEl.classList.remove('bg-slate-200');
+
+                    if (isFinishSelected) {
+                        actionBtn.innerHTML = `POSER & FINIR`;
+                        actionBtn.className = `flex-1 btn-candy btn-primary text-white text-xl font-black`;
+                    } else {
+                        actionBtn.innerHTML = "POSER";
+                        actionBtn.className = `flex-1 btn-candy btn-green text-white text-xl font-black`;
+                    }
+                    actionBtn.disabled = false;
+                    actionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    inputEl.disabled = false;
+                    inputEl.classList.remove('bg-slate-200');
+                    inputEl.placeholder = isDoubleSelected ? "??" : "?";
+
+                    if (isFinishSelected) {
+                        actionBtn.innerHTML = "FINIR";
+                        actionBtn.className = `flex-1 btn-candy btn-primary text-white text-xl font-black`;
+                    } else {
+                        if (this.round === 1 && this.currentWord.length === 1) {
+                            actionBtn.innerHTML = `↩ Tapez une lettre`;
+                            actionBtn.className = `flex-1 btn-candy btn-blue text-white text-xl font-black`;
+                        } else {
+                            actionBtn.innerHTML = `PASSER<br><span class="text-sm font-bold">SON TOUR</span>`;
+                            actionBtn.className = `flex-1 btn-candy btn-primary text-white text-xl font-black leading-tight`;
+                        }
+                    }
+                    actionBtn.disabled = false;
+                    actionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+
+
+                const handDiv = getEl('player-hand');
+                if (handDiv) {
+                    handDiv.innerHTML = '';
+                    p.hand.forEach((card, idx) => {
+                        const btn = document.createElement('button');
+                        let classes = `flex-shrink-0 w-20 h-24 rounded-xl p-2 flex flex-col justify-between text-white relative btn-candy ${card.color}`;
+
+                        if (this.selectedCardIndex === idx) classes += " card-selected";
+
+
+                        btn.className = classes;
+                        btn.innerHTML = `<i class="fas ${card.icon} text-2xl self-center mt-2 drop-shadow-md"></i><div class="text-xs font-black leading-tight text-center mb-1">${card.short}</div>`;
+                        btn.onclick = () => this.toggleCardSelection(idx);
+
+                        handDiv.appendChild(btn);
+                    });
+                }
+            }
+
+
+            toggleCardSelection(idx) {
+                const p = this.players[this.currentPlayerIndex];
+                const card = p.hand[idx];
+                if (card.id === 'BOMB') { this.openBomb(); return; }
+
+                if (this.selectedCardIndex === idx) this.selectedCardIndex = -1; else this.selectedCardIndex = idx;
+                this.updateUI();
+            }
+
+
+            handleMainAction() {
+                const inputEl = getEl('letter-input');
+                const val = inputEl.value.trim().toUpperCase();
+                const p = this.players[this.currentPlayerIndex];
+
+                // Stealing Win
+                if (this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'FINISH' && val.length === 0) {
+                    p.hand.splice(this.selectedCardIndex, 1);
+                    this.initiateReview(this.currentWord, this.currentPlayerIndex);
+                    return;
+                }
+
+
+                if (val.length === 0) {
+                    if (this.round === 1 && this.currentWord.length === 1) {
+                        inputEl.focus();
+                        return;
+                    }
+                    this.applyPenaltyDraw();
+                    return;
+                }
+
+
+                // Check if Double card is selected (needs 2 letters)
+                let isDoubleSelected = this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'DOUBLE';
+
+                if (isDoubleSelected) {
+                    if (!val.match(/^[A-Z]{2}$/)) {
+                        showToast("2 lettres A-Z requises", 'error');
+                        return;
+                    }
+                } else {
+                    if (!val.match(/^[A-Z]$/)) {
+                        showToast("Lettre A-Z requise", 'error');
+                        return;
+                    }
+                }
+
+
+                let isFinishingMove = false;
+                if (this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'FINISH') {
+                    isFinishingMove = true;
+                    p.hand.splice(this.selectedCardIndex, 1);
+                }
+
+
+                if (!isFinishingMove && this.selectedCardIndex !== -1) {
+                    const card = p.hand[this.selectedCardIndex];
+                    if (card.id === 'DOUBLE') {
+                        // Double Pose: add 2 letters (user can type 2 different letters)
+                        this.currentWord += val;
+                    } else if (card.id === 'REMOVE') {
+                        if (this.currentWord.length > 0) { this.currentWord = this.currentWord.slice(0, -1); }
+                        this.currentWord += val;
+                    } else if (card.id === 'REVERSE') {
+                        this.direction *= -1;
+                        this.currentWord += val;
+                    } else if (card.id === 'SKIP') {
+                        this.currentWord += val;
+                    }
+
+                    p.hand.splice(this.selectedCardIndex, 1);
+
+                    if (card.id === 'SKIP') {
+                        this.lastPlayerIndex = this.currentPlayerIndex;
+                        this.nextTurn(1);
+                        return;
+                    }
+                } else {
+                    this.currentWord += val;
+                }
+
+
+                this.lastPlayerIndex = this.currentPlayerIndex;
+
+
+                if (isFinishingMove) {
+                    this.initiateReview(this.currentWord, this.currentPlayerIndex);
+                } else {
+                    this.nextTurn();
+                }
+            }
+
+
+            applyPenaltyDraw() {
+                const p = this.players[this.currentPlayerIndex];
+                this.selectedCardIndex = -1;
+
+
+                const bonuses = p.hand.filter(c => c.id !== 'FINISH' && c.type !== 'LETTER');
+
+                if (bonuses.length > 0) {
+                    const randomIdx = Math.floor(Math.random() * bonuses.length);
+                    const cardToRemove = bonuses[randomIdx];
+                    const realIdx = p.hand.indexOf(cardToRemove);
+                    p.hand.splice(realIdx, 1);
+                    showToast(`Bonus ${cardToRemove.short} perdu !`, 'error');
+                } else {
+                    showToast(`Tour passé !`, 'info');
+                }
+
+                this.nextTurn();
+            }
+
+
+            handleInput() { this.updateUI(); }
+
+
+            nextTurn(skipCount = 0) {
+                let attempts = 0;
+                let nextIdx = this.currentPlayerIndex;
+                const numPlayers = this.players.length;
+                do {
+                    nextIdx = (nextIdx + this.direction + numPlayers) % numPlayers;
+                    attempts++;
+                } while ((this.players[nextIdx].folded || skipCount-- > 0) && attempts < 10);
+
+
+                this.currentPlayerIndex = nextIdx;
+                this.lettersToPlay = 1;
+                this.selectedCardIndex = -1;
+                getEl('letter-input').value = "";
+
+
+                const active = this.players.filter(p => !p.folded);
+                if (active.length <= 1) {
+                    this.lastPlayerIndex = this.players.findIndex(p => p === active[0]);
+                    this.initiateReview(this.currentWord, this.lastPlayerIndex);
+                } else {
+                    this.showScreen('screen-interstitial');
+                }
+            }
+
+
+            openBomb() { getEl('bomb-modal').classList.remove('hidden'); getEl('bomb-source-word').innerText = this.currentWord; getEl('bomb-input').value = ''; getEl('bomb-error').innerText = ''; getEl('bomb-input').focus(); }
+            confirmBomb() {
+                const oldW = this.currentWord;
+                const newW = getEl('bomb-input').value.toUpperCase().trim();
+                const s = w => w.split('').sort().join('');
+                if (s(oldW) !== s(newW)) return getEl('bomb-error').innerText = "Lettres incorrectes !";
+                if (oldW === newW) return getEl('bomb-error').innerText = "Même mot interdit !";
+                this.currentWord = newW;
+                this.lastPlayerIndex = this.currentPlayerIndex;
+                const p = this.players[this.currentPlayerIndex];
+                if (this.selectedCardIndex !== -1) p.hand.splice(this.selectedCardIndex, 1);
+                getEl('bomb-modal').classList.add('hidden');
+                this.nextTurn();
+            }
+
+
+            showReport(report) {
+                getEl('modal-report').classList.remove('hidden');
+                getEl('report-word').innerText = report.word;
+                const statusEl = getEl('report-status');
+                const header = getEl('report-header-bar');
+                if (report.passed) {
+                    statusEl.innerText = `VALIDÉ (+${report.points})`;
+                    statusEl.className = "text-xl font-bold mb-6 px-4 py-2 rounded-lg inline-block bg-green-100 text-green-600";
+                    header.className = "absolute top-0 left-0 w-full h-4 bg-green-500";
+                    triggerConfetti();
+                } else {
+                    statusEl.innerText = `REFUSÉ (-${report.points})`;
+                    statusEl.className = "text-xl font-bold mb-6 px-4 py-2 rounded-lg inline-block bg-red-100 text-red-600";
+                    header.className = "absolute top-0 left-0 w-full h-4 bg-red-500";
+                }
+                const list = getEl('report-list');
+                list.innerHTML = "";
+                report.details.forEach(d => {
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between items-center";
+                    const icon = d.vote ? '<i class="fas fa-check text-green-500"></i>' : '<i class="fas fa-times text-red-500"></i>';
+                    const name = d.anon ? `<span class="text-gray-400 italic"><i class="fas fa-user-secret mr-1"></i>Anonyme</span>` : `<span class="font-bold text-gray-600">${d.name}</span>`;
+                    row.innerHTML = `${name} <span>${icon}</span>`;
+                    list.appendChild(row);
+                });
+            }
+            closeReport() { getEl('modal-report').classList.add('hidden'); this.players[this.currentPlayerIndex].pendingReport = null; this.showScreen('screen-play'); }
+            checkVoteRequired() {
+                if (!this.pendingReview) return false;
+                const pid = this.players[this.currentPlayerIndex].id;
+                if (this.pendingReview.authorIndex === pid) return false;
+                if (this.pendingReview.votes.hasOwnProperty(pid)) return false;
+                getEl('modal-vote-interim').classList.remove('hidden');
+                getEl('interim-word').innerText = this.pendingReview.word;
+                const author = this.players[this.pendingReview.authorIndex];
+                getEl('interim-author').innerText = author ? author.name : "Personne";
+                getEl('anon-toggle').checked = false;
+                return true;
+            }
+            castInterimVote(voteVal) {
+                if (!this.pendingReview) return;
+                const pid = this.players[this.currentPlayerIndex].id;
+                const isAnon = getEl('anon-toggle').checked;
+                this.pendingReview.votes[pid] = { val: voteVal, anon: isAnon };
+                getEl('modal-vote-interim').classList.add('hidden');
+                const votersCount = this.players.length - 1;
+                const currentVotes = Object.keys(this.pendingReview.votes).length;
+                if (currentVotes >= votersCount) this.finalizeReview();
+                if (this.isFinalVotingPhase) this.nextFinalVote();
+                else this.showScreen('screen-play');
+            }
+            finalizeReview() {
+                if (!this.pendingReview) return;
+                let yesVotes = 0;
+                let details = [];
+                for (const [pid, data] of Object.entries(this.pendingReview.votes)) {
+                    if (data.val) yesVotes++;
+                    const voter = this.players.find(p => p.id == pid);
+                    details.push({ name: voter.name, vote: data.val, anon: data.anon });
+                }
+                const passed = yesVotes >= (this.players.length - 1) / 2;
+                const pts = this.pendingReview.word.length;
+                const author = this.players[this.pendingReview.authorIndex];
+                if (author) {
+                    if (passed) author.score += pts; else author.score -= pts;
+                    author.pendingReport = { word: this.pendingReview.word, passed: passed, points: pts, details: details };
+                }
+                this.pendingReview = null;
+                this.updateUI();
+            }
+            initiateReview(word, authorIdx) {
+                this.pendingReview = { word: word, authorIndex: authorIdx, votes: {} };
+                if (this.round >= this.maxRounds) this.startFinalVotingPhase();
+                else { this.lastPlayerIndex = authorIdx; this.round++; this.startRound(); }
+            }
+            startFinalVotingPhase() { this.isFinalVotingPhase = true; this.currentPlayerIndex = -1; this.nextFinalVote(); }
+            nextFinalVote() {
+                let next = -1;
+                for (let i = 1; i <= this.players.length; i++) {
+                    const idx = (this.currentPlayerIndex + i) % this.players.length;
+                    const pid = this.players[idx].id;
+                    if (pid !== this.pendingReview.authorIndex && !this.pendingReview.votes.hasOwnProperty(pid)) { next = idx; break; }
+                }
+                if (next === -1) { this.finalizeReview(); this.endGame(); }
+                else { this.currentPlayerIndex = next; this.showScreen('screen-interstitial'); }
+            }
+            confirmIdentity() { if (this.isFinalVotingPhase) this.checkVoteRequired(); else this.showScreen('screen-play'); }
+            endGame() {
+                this.showScreen('screen-end');
+                const sorted = [...this.players].sort((a, b) => b.score - a.score);
+                triggerConfetti();
+                getEl('final-ranking').innerHTML = sorted.map((p, i) => `
+                    <div class="flex justify-between items-center bg-slate-800 p-4 rounded-2xl border border-slate-700 mb-2">
+                        <div class="flex items-center">
+                            <span class="text-3xl font-black w-12 text-gray-300">#${i + 1}</span>
+                            <div class="w-10 h-10 rounded-full ${p.color.bg.replace('bg-header-', 'bg-')} flex items-center justify-center text-sm font-bold mr-3 text-white border-2 border-white shadow">${p.name.charAt(0)}</div>
+                            <span class="font-bold text-xl text-gray-600">${p.name}</span>
+                        </div>
+                        <span class="text-purple-500 font-black text-2xl">${p.score}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+
+        const game = new Game();
+        setup.init();
+    </script>
+</body>
+
+</html>
