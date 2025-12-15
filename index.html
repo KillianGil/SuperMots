@@ -29,26 +29,25 @@
 
         <!-- HEADER -->
         <header id="game-header"
-            class="hidden shrink-0 h-20 flex items-center justify-between px-4 z-20 bg-slate-800 border-b-2 border-slate-700 shadow-lg">
+            class="hidden shrink-0 h-16 flex items-center justify-between px-3 z-20 bg-slate-800 border-b-2 border-slate-700 shadow-lg">
             <!-- Left: Round info -->
-            <div class="flex flex-col items-start">
-                <span class="text-[10px] uppercase font-bold text-slate-400 leading-none tracking-widest">Manche</span>
-                <span class="text-xl font-black text-white leading-none mt-1">
+            <div class="flex flex-col items-center min-w-[50px]">
+                <span class="text-[8px] uppercase font-bold text-slate-500 leading-none">Manche</span>
+                <span class="text-lg font-black text-white leading-none">
                     <span id="round-display">1</span>/<span id="total-rounds-display">5</span>
                 </span>
             </div>
 
             <!-- Center: Player name and score -->
-            <div class="flex flex-col items-center justify-center flex-1 px-3">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">C'est au tour de</span>
+            <div class="flex flex-col items-center justify-center flex-1 px-2 overflow-hidden">
                 <span id="header-name"
-                    class="font-black text-white text-xl tracking-wide truncate max-w-[150px] text-center">Joueur</span>
-                <span id="header-score" class="font-bold text-blue-400 text-xs">0 pts</span>
+                    class="font-black text-white text-base truncate max-w-[120px] text-center">Joueur</span>
+                <span id="header-score" class="font-bold text-blue-400 text-[11px]">0 pts</span>
             </div>
 
             <!-- Right: Avatar -->
             <div id="header-avatar"
-                class="w-12 h-12 rounded-full flex items-center justify-center border-2 border-blue-400 bg-slate-700 text-white text-xl font-black">
+                class="w-10 h-10 rounded-full flex items-center justify-center border-2 border-blue-400 bg-slate-700 text-white text-base font-black shrink-0">
                 <i class="fas fa-user"></i>
             </div>
         </header>
@@ -109,17 +108,17 @@
             <!-- SCREEN: PLAYER SETUP (Name entry one by one) -->
             <div id="screen-player-setup" class="hidden flex-1 flex flex-col items-center justify-center pop-in p-6">
                 <div class="w-full max-w-xs dark-card-panel p-6 slide-up">
-                    <!-- Header -->
-                    <div class="text-center mb-6">
-                        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Configuration</p>
-                        <h2 class="text-2xl font-black text-white">Joueur <span id="setup-player-num">1</span>/<span
+                    <!-- Logo -->
+                    <div class="text-center mb-4">
+                        <img src="assets/logo-supermots.png" alt="SuperMots" class="h-12 mx-auto mb-2">
+                        <h2 class="text-xl font-black text-white">Joueur <span id="setup-player-num">1</span>/<span
                                 id="setup-total-players">4</span></h2>
                     </div>
 
                     <!-- Name Input -->
                     <div class="mb-6">
                         <input type="text" id="setup-player-name" placeholder="Entrez un prénom"
-                            class="w-full bg-slate-800 border-2 border-slate-600 rounded-xl px-4 py-4 text-white text-center text-lg font-bold focus:outline-none focus:border-blue-500 placeholder-slate-500"
+                            class="w-full bg-white border-2 border-slate-300 rounded-xl px-4 py-4 text-slate-800 text-center text-lg font-bold focus:outline-none focus:border-blue-500 placeholder-slate-400"
                             maxlength="15">
                     </div>
 
@@ -193,47 +192,45 @@
                     class="w-24 h-24 rounded-full flex items-center justify-center mb-6 border-4 border-blue-400 shadow-2xl text-4xl font-black text-white bg-slate-700">
                     <i class="fas fa-user"></i>
                 </div>
-                <p class="text-slate-400 text-lg mb-2 font-bold">Passez le téléphone à</p>
-                <h2 id="next-player-name" class="text-4xl font-black text-white mb-10 tracking-wide drop-shadow-lg">
+                <p id="interstitial-subtitle" class="text-slate-400 text-lg mb-2 font-bold">Passez le téléphone à</p>
+                <h2 id="next-player-name" class="text-4xl font-black text-white mb-4 tracking-wide drop-shadow-lg">
                     Joueur 1</h2>
+                <p id="interstitial-extra" class="text-yellow-400 text-base font-bold mb-6 hidden"></p>
                 <button onclick="game.confirmIdentity()" id="btn-confirm-id"
                     class="w-full max-w-xs btn-blue-primary py-5 text-xl rounded-full font-bold">C'est moi !</button>
             </div>
 
             <!-- SCREEN: PLAY BOARD -->
-            <div id="screen-play" class="hidden flex-1 flex flex-col h-full pop-in">
+            <div id="screen-play" class="hidden flex-1 flex flex-col h-full pop-in px-2">
                 <!-- Word Panel -->
                 <div
-                    class="w-full dark-card-panel p-5 flex flex-col items-center justify-center min-h-[120px] relative mb-3">
-                    <div class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-2">LE MOT</div>
+                    class="w-full dark-card-panel p-4 flex flex-col items-center justify-center min-h-[100px] relative mb-2">
+                    <div class="text-slate-400 text-[9px] font-black uppercase tracking-widest mb-2">LE MOT</div>
                     <div id="current-word-container" class="flex flex-wrap justify-center gap-2 mb-1"></div>
                     <div id="word-feedback" class="text-xs font-bold text-red-400 h-4 mt-1"></div>
                 </div>
 
                 <!-- Input Row -->
-                <div class="flex gap-3 items-stretch h-14 mb-3">
+                <div class="flex gap-3 items-stretch h-20 mb-4">
                     <input type="text" id="letter-input" maxlength="1" placeholder="?" autocomplete="off"
-                        class="w-16 h-full text-center text-2xl font-black bg-white border-b-4 border-slate-300 rounded-xl focus:outline-none text-slate-800 focus:border-blue-500 placeholder-slate-300 shadow-lg disabled:bg-slate-200 disabled:text-slate-400"
+                        class="w-24 h-full text-center text-4xl font-black bg-white border-2 border-slate-300 rounded-2xl focus:outline-none text-slate-800 focus:border-blue-500 placeholder-slate-300 shadow-lg disabled:bg-slate-200 disabled:text-slate-400 shrink-0"
                         oninput="game.handleInput()" onkeydown="if(event.key === 'Enter') game.handleMainAction()">
                     <button id="btn-action-main" onclick="game.handleMainAction()"
-                        class="flex-1 btn-blue-primary text-lg font-black shadow-lg rounded-xl">
-                        PIOCHER
+                        class="flex-1 bg-slate-700 hover:bg-slate-600 text-white text-lg font-bold shadow-lg rounded-2xl transition">
+                        Ajouter la lettre
                     </button>
                 </div>
 
                 <!-- Cards Row -->
-                <div class="w-full bg-slate-800 rounded-2xl p-3 border border-slate-700 mb-3">
-                    <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-2 px-1">Tes Cartes
-                    </div>
-                    <div id="player-hand" class="flex gap-3 overflow-x-auto hide-scrollbar min-h-[85px] py-1 px-1">
-                    </div>
+                <div class="w-full bg-slate-800 rounded-xl p-2 border border-slate-700 mb-2 overflow-hidden">
+                    <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider mb-1 px-1">Tes Cartes</div>
+                    <div id="player-hand" class="flex gap-2 overflow-x-auto hide-scrollbar min-h-[75px] py-1"></div>
                 </div>
 
                 <!-- Ranking Block -->
-                <div class="w-full bg-slate-800 rounded-2xl p-3 border border-slate-700">
-                    <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-2 px-1">Classement
-                    </div>
-                    <div id="live-ranking" class="grid grid-cols-2 gap-2"></div>
+                <div class="w-full bg-slate-800 rounded-xl p-2 border border-slate-700">
+                    <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider mb-1 px-1">Classement</div>
+                    <div id="live-ranking" class="grid grid-cols-2 gap-1"></div>
                 </div>
             </div>
 
@@ -253,58 +250,65 @@
 
     <!-- Rules Modal -->
     <div id="modal-rules"
-        class="hidden fixed inset-0 z-[70] bg-slate-900/95 backdrop-blur-md flex flex-col justify-center px-4 items-center">
-        <div class="w-full max-w-lg candy-panel p-6 relative max-h-[80vh] overflow-y-auto">
+        class="hidden fixed inset-0 z-[70] bg-slate-900/98 backdrop-blur-md flex flex-col justify-center px-4 items-center">
+        <div class="w-full max-w-lg dark-card-panel p-6 relative max-h-[80vh] overflow-y-auto">
+            <!-- Close button -->
             <button onclick="game.closeRules()"
-                class="absolute top-4 right-4 text-gray-400 hover:text-purple-600 text-2xl">
-                <i class="fas fa-times"></i>
+                class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-slate-300 hover:text-white transition">
+                <i class="fas fa-times text-sm"></i>
             </button>
 
-            <h2 class="text-3xl font-black text-purple-600 mb-4 text-center">Règles du Jeu</h2>
+            <h2 class="text-2xl font-black text-white mb-5 text-center">Règles du Jeu</h2>
 
-            <div class="space-y-4 text-gray-600 text-sm leading-relaxed">
-                <p class="font-bold text-lg text-slate-800">
-                    <i class="fas fa-bullseye text-purple-500 mr-2"></i>But du Jeu
-                </p>
-                <p>Complétez le mot central chacun votre tour sans le briser. Le dernier à poser une lettre valide gagne
-                    des points !</p>
-
-                <p class="font-bold text-lg text-slate-800 mt-4">
-                    <i class="fas fa-gamepad text-purple-500 mr-2"></i>Déroulement
-                </p>
-                <ul class="rules-list space-y-1">
-                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>La roue détermine
-                        la 1ère lettre.</li>
-                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Chacun pose une
-                        lettre à la suite.</li>
-                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Utilisez vos
-                        Cartes Bonus pour piéger les autres !</li>
-                    <li class="flex items-start"><i class="fas fa-star text-purple-400 mr-2 mt-1"></i>Si vous ne pouvez
-                        pas jouer : Cliquez sur <strong>"PASSER SON TOUR"</strong> (Vous perdez un bonus).</li>
-                </ul>
-
-                <p class="font-bold text-lg text-slate-800 mt-4">
-                    <i class="fas fa-flag-checkered text-purple-500 mr-2"></i>Finir une Manche
-                </p>
-                <p>Pour gagner, vous devez :</p>
-                <ol class="list-decimal list-inside font-bold text-purple-500">
-                    <li>Sélectionner la carte <span class="text-red-500">FINIR</span>.</li>
-                    <li>Poser votre lettre.</li>
-                    <li>Valider.</li>
-                </ol>
-
-                <div class="bg-yellow-50 border-2 border-yellow-200 p-3 rounded-xl mt-4">
-                    <p class="font-bold text-yellow-700 text-xs uppercase tracking-wider mb-1">
-                        <i class="fas fa-bolt text-yellow-600 mr-2"></i>ASTUCE : LE VOL DE VICTOIRE
+            <div class="space-y-4 text-slate-300 text-sm leading-relaxed">
+                <div>
+                    <p class="font-bold text-base text-blue-400 mb-2">
+                        <i class="fas fa-bullseye mr-2"></i>But du Jeu
                     </p>
-                    <p class="text-xs text-yellow-800">Si le joueur précédent a oublié de finir un mot valide,
-                        sélectionnez <strong>FINIR</strong> et cliquez sur le bouton sans rien écrire. Vous volez la
-                        victoire !</p>
+                    <p>Complétez le mot central chacun votre tour. Le dernier à poser une lettre valide gagne des points
+                        !</p>
+                </div>
+
+                <div>
+                    <p class="font-bold text-base text-blue-400 mb-2">
+                        <i class="fas fa-gamepad mr-2"></i>Déroulement
+                    </p>
+                    <ul class="space-y-2">
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-star text-yellow-400 mt-0.5 text-xs shrink-0"></i>
+                            <span>La roue détermine la 1ère lettre.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-star text-yellow-400 mt-0.5 text-xs shrink-0"></i>
+                            <span>Chacun pose une lettre à la suite.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-star text-yellow-400 mt-0.5 text-xs shrink-0"></i>
+                            <span>Utilisez vos Cartes Bonus pour piéger les autres !</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-star text-yellow-400 mt-0.5 text-xs shrink-0"></i>
+                            <span>Si vous ne pouvez pas jouer : Cliquez sur <strong class="text-white">"PASSER"</strong>
+                                (Vous ne jouez plus durant cette manche).</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <p class="font-bold text-base text-blue-400 mb-2">
+                        <i class="fas fa-flag-checkered mr-2"></i>Finir une Manche
+                    </p>
+                    <p class="mb-2">Pour gagner, vous devez :</p>
+                    <ol class="list-decimal list-inside text-slate-200 space-y-1 pl-2">
+                        <li>Sélectionner la carte <span class="text-red-400 font-bold">FIN</span></li>
+                        <li>Poser votre lettre</li>
+                        <li>Valider</li>
+                    </ol>
                 </div>
             </div>
 
-            <button onclick="game.closeRules()" class="w-full btn-candy btn-purple py-3 mt-6 text-lg font-bold">J'ai
-                compris !</button>
+            <button onclick="game.closeRules()"
+                class="w-full btn-blue-primary py-3 mt-6 text-lg font-bold rounded-xl">J'ai compris !</button>
         </div>
     </div>
 
@@ -350,19 +354,6 @@
                     <i id="dict-icon" class="fas fa-spinner fa-spin text-slate-400"></i>
                     <span id="dict-text" class="text-sm font-bold text-slate-400">Vérification...</span>
                 </div>
-            </div>
-
-            <!-- Anonymous Toggle -->
-            <div
-                class="flex items-center justify-center gap-3 mb-6 bg-slate-800 p-2 rounded-xl border border-slate-600">
-                <span class="text-sm font-bold text-slate-400">Public</span>
-                <div class="relative inline-block w-12 h-6 align-middle select-none transition duration-200 ease-in">
-                    <input type="checkbox" name="toggle" id="anon-toggle"
-                        class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-slate-500 appearance-none cursor-pointer" />
-                    <label for="anon-toggle"
-                        class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-600 cursor-pointer"></label>
-                </div>
-                <span class="text-sm font-bold text-slate-400">Anonyme <i class="fas fa-user-secret ml-1"></i></span>
             </div>
 
             <!-- Vote Buttons -->

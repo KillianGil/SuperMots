@@ -61,6 +61,7 @@ class Game {
         this.letterBag = [];
         this.isFinalVotingPhase = false;
         this.pendingReview = null;
+        this.isLastManStanding = false;
 
         this.startRound();
         this.updateUI();
@@ -116,10 +117,16 @@ class Game {
         this.lettersToPlay = 1;
         this.lastPlayerIndex = -1;
         this.selectedCardIndex = -1;
+        this.isLastManStanding = false;
+
+        // Clear the input field
+        const inputEl = getEl('letter-input');
+        if (inputEl) inputEl.value = '';
 
         this.players.forEach(p => {
             p.folded = false;
             p.active = true;
+            p.pendingReport = null; // Clear any pending reports from previous round
             this.dealCards(p);
         });
 
@@ -232,12 +239,6 @@ class Game {
         if (screenId === 'screen-play') {
             if (this.checkVoteRequired()) return;
 
-            const p = this.players[this.currentPlayerIndex];
-            if (p.pendingReport) {
-                this.showReport(p.pendingReport);
-                return;
-            }
-
             this.selectedCardIndex = -1;
             this.updateUI();
 
@@ -263,6 +264,28 @@ class Game {
                     btn.innerText = 'Voter';
                     btn.className = 'w-full max-w-xs btn-blue-primary py-5 text-xl rounded-full font-bold';
                 }
+                const subtitle = getEl('interstitial-subtitle');
+                if (subtitle) subtitle.innerText = 'Passez le téléphone à';
+                const extra = getEl('interstitial-extra');
+                if (extra) extra.classList.add('hidden');
+            } else if (this.isLastManStanding) {
+                // Dernier joueur en lice - message spécial
+                if (nameEl) nameEl.innerText = p.name;
+                if (avatar) {
+                    avatar.className = 'w-24 h-24 rounded-full flex items-center justify-center mb-6 border-4 border-yellow-400 shadow-2xl text-4xl font-black text-white bg-yellow-600';
+                    avatar.innerHTML = '<i class="fas fa-crown"></i>';
+                }
+                const subtitle = getEl('interstitial-subtitle');
+                if (subtitle) subtitle.innerText = '🏆 Dernier en lice !';
+                const extra = getEl('interstitial-extra');
+                if (extra) {
+                    extra.innerText = 'Termine le mot pour gagner les points !';
+                    extra.classList.remove('hidden');
+                }
+                if (btn) {
+                    btn.className = 'w-full max-w-xs bg-yellow-500 hover:bg-yellow-400 text-slate-900 py-5 text-xl rounded-full font-bold';
+                    btn.innerText = "C'est parti !";
+                }
             } else {
                 if (nameEl) nameEl.innerText = p.name;
                 if (avatar) {
@@ -274,6 +297,10 @@ class Game {
                         avatar.innerText = p.name.charAt(0).toUpperCase();
                     }
                 }
+                const subtitle = getEl('interstitial-subtitle');
+                if (subtitle) subtitle.innerText = 'Passez le téléphone à';
+                const extra = getEl('interstitial-extra');
+                if (extra) extra.classList.add('hidden');
                 if (btn) {
                     btn.className = 'w-full max-w-xs btn-blue-primary py-5 text-xl rounded-full font-bold';
                     btn.innerText = "C'est moi !";
@@ -340,20 +367,23 @@ class Game {
         const isFinishSelected = this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'FINISH';
         const isDoubleSelected = this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'DOUBLE';
 
-        // Ajuster maxlength selon la carte
-        inputEl.maxLength = isDoubleSelected ? 2 : 1;
+        // Ajuster maxlength selon la carte ou si dernier joueur
+        if (this.isLastManStanding) {
+            inputEl.maxLength = 10; // Le dernier joueur peut taper plusieurs lettres
+        } else {
+            inputEl.maxLength = isDoubleSelected ? 2 : 1;
+        }
 
         if (hasInput) {
             inputEl.disabled = false;
             inputEl.classList.remove('bg-slate-200');
 
-            if (isFinishSelected) {
-                actionBtn.innerHTML = 'POSER & FINIR';
-                actionBtn.className = 'flex-1 btn-blue-primary text-white text-lg font-black rounded-xl';
+            if (isFinishSelected || this.isLastManStanding) {
+                actionBtn.innerHTML = 'Poser & Finir';
             } else {
-                actionBtn.innerHTML = 'POSER';
-                actionBtn.className = 'flex-1 btn-blue-primary text-white text-lg font-black rounded-xl';
+                actionBtn.innerHTML = 'Ajouter la lettre';
             }
+            actionBtn.className = 'flex-1 bg-slate-700 hover:bg-slate-600 text-white text-lg font-bold rounded-2xl transition';
             actionBtn.disabled = false;
             actionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         } else {
@@ -362,17 +392,15 @@ class Game {
             inputEl.placeholder = isDoubleSelected ? '??' : '?';
 
             if (isFinishSelected) {
-                actionBtn.innerHTML = 'FINIR';
-                actionBtn.className = 'flex-1 btn-blue-primary text-white text-lg font-black rounded-xl';
+                actionBtn.innerHTML = 'Finir';
+            } else if (this.isLastManStanding) {
+                actionBtn.innerHTML = 'Finir le mot';
+            } else if (this.round === 1 && this.currentWord.length === 1) {
+                actionBtn.innerHTML = 'Ajouter la lettre';
             } else {
-                if (this.round === 1 && this.currentWord.length === 1) {
-                    actionBtn.innerHTML = 'Tapez une lettre';
-                    actionBtn.className = 'flex-1 btn-gray-secondary text-slate-300 text-base font-bold rounded-xl';
-                } else {
-                    actionBtn.innerHTML = 'PASSER';
-                    actionBtn.className = 'flex-1 btn-gray-secondary text-slate-300 text-lg font-black rounded-xl';
-                }
+                actionBtn.innerHTML = 'Passer';
             }
+            actionBtn.className = 'flex-1 bg-slate-700 hover:bg-slate-600 text-white text-lg font-bold rounded-2xl transition';
             actionBtn.disabled = false;
             actionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         }
@@ -412,18 +440,15 @@ class Game {
             sortedPlayers.forEach((player, idx) => {
                 const isCurrentPlayer = player.id === p.id;
                 const badge = document.createElement('div');
-                badge.className = `flex items-center justify-between px-4 py-3 rounded-xl font-bold ${isCurrentPlayer
-                    ? 'bg-blue-600/50 text-white border-2 border-blue-400'
+                badge.className = `flex items-center justify-between px-2 py-2 rounded-lg font-bold text-sm ${isCurrentPlayer
+                    ? 'bg-blue-600/50 text-white border border-blue-400'
                     : 'bg-slate-700 text-slate-200'
                     }`;
 
                 const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
                 badge.innerHTML = `
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg">${medal}</span>
-                        <span class="text-base">${player.name}</span>
-                    </div>
-                    <span class="text-lg font-black">${player.score}</span>
+                    <span>${medal} ${player.name}</span>
+                    <span class="font-black">${player.score}</span>
                 `;
                 rankingDiv.appendChild(badge);
             });
@@ -468,9 +493,15 @@ class Game {
         const val = inputEl.value.trim().toUpperCase();
         const p = this.players[this.currentPlayerIndex];
 
-        // Vol de victoire (finir sans lettre)
+        // Vol de victoire (finir sans lettre avec carte FINISH)
         if (this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'FINISH' && val.length === 0) {
             p.hand.splice(this.selectedCardIndex, 1);
+            this.initiateReview(this.currentWord, this.currentPlayerIndex);
+            return;
+        }
+
+        // Dernier joueur en lice - finir le mot sans carte FIN
+        if (this.isLastManStanding && val.length === 0) {
             this.initiateReview(this.currentWord, this.currentPlayerIndex);
             return;
         }
@@ -488,7 +519,14 @@ class Game {
         // Vérification du Double
         const isDoubleSelected = this.selectedCardIndex !== -1 && p.hand[this.selectedCardIndex].id === 'DOUBLE';
 
-        if (isDoubleSelected) {
+        // Validation des lettres
+        if (this.isLastManStanding) {
+            // Le dernier joueur peut taper plusieurs lettres
+            if (!val.match(/^[A-Z]+$/)) {
+                showToast('Lettres A-Z requises', 'error');
+                return;
+            }
+        } else if (isDoubleSelected) {
             if (!val.match(/^[A-Z]{2}$/)) {
                 showToast('2 lettres A-Z requises', 'error');
                 return;
@@ -538,7 +576,7 @@ class Game {
 
         this.lastPlayerIndex = this.currentPlayerIndex;
 
-        if (isFinishingMove) {
+        if (isFinishingMove || this.isLastManStanding) {
             this.initiateReview(this.currentWord, this.currentPlayerIndex);
         } else {
             this.nextTurn();
@@ -546,23 +584,16 @@ class Game {
     }
 
     /**
-     * Applique la pénalité pour passer son tour
+     * Le joueur se couche et ne joue plus pour cette manche
      */
     applyPenaltyDraw() {
         const p = this.players[this.currentPlayerIndex];
         this.selectedCardIndex = -1;
 
-        const bonuses = p.hand.filter(c => c.id !== 'FINISH' && c.type !== 'LETTER');
+        // Le joueur se couche pour cette manche
+        p.folded = true;
 
-        if (bonuses.length > 0) {
-            const randomIdx = Math.floor(Math.random() * bonuses.length);
-            const cardToRemove = bonuses[randomIdx];
-            const realIdx = p.hand.indexOf(cardToRemove);
-            p.hand.splice(realIdx, 1);
-            showToast(`Carte perdue : ${cardToRemove.short}`, 'error');
-        } else {
-            showToast('Tour passé', 'info');
-        }
+        showToast(`${p.name} se couche !`, 'info');
 
         this.nextTurn();
     }
@@ -596,9 +627,12 @@ class Game {
         const active = this.players.filter(p => !p.folded);
 
         if (active.length <= 1) {
+            // Dernier joueur en lice - il peut continuer à jouer et finir le mot sans carte FIN
+            this.isLastManStanding = true;
             this.lastPlayerIndex = this.players.findIndex(p => p === active[0]);
-            this.initiateReview(this.currentWord, this.lastPlayerIndex);
+            this.showScreen('screen-interstitial');
         } else {
+            this.isLastManStanding = false;
             this.showScreen('screen-interstitial');
         }
     }
@@ -721,7 +755,6 @@ class Game {
 
         const author = this.players[this.pendingReview.authorIndex];
         getEl('interim-author').innerText = author ? author.name : 'Personne';
-        getEl('anon-toggle').checked = false;
 
         // Dictionary verification
         this.checkDictionary(this.pendingReview.word);
@@ -741,7 +774,7 @@ class Game {
         // Reset to loading state
         if (iconEl) iconEl.className = 'fas fa-spinner fa-spin text-slate-400';
         if (textEl) {
-            textEl.innerText = 'Vérification dictionnaire...';
+            textEl.innerText = 'Vérification...';
             textEl.className = 'text-sm font-bold text-slate-400';
         }
         if (containerEl) containerEl.className = 'mb-4 p-3 rounded-xl bg-slate-800 border border-slate-600';
@@ -750,52 +783,65 @@ class Game {
             const result = await checkFrenchWord(word);
 
             if (result.exists === true) {
-                // Word found in dictionary
                 if (iconEl) iconEl.className = 'fas fa-check-circle text-green-400';
                 if (textEl) {
-                    textEl.innerText = '✓ Trouvé dans le dictionnaire';
+                    textEl.innerText = '✓ Trouvé dans le dico';
                     textEl.className = 'text-sm font-bold text-green-400';
                 }
                 if (containerEl) containerEl.className = 'mb-4 p-3 rounded-xl bg-green-900/30 border border-green-600';
             } else if (result.exists === false) {
-                // Word NOT found
                 if (iconEl) iconEl.className = 'fas fa-question-circle text-yellow-400';
                 if (textEl) {
-                    textEl.innerText = '? Mot non trouvé dans le dico';
+                    textEl.innerText = '? Non trouvé';
                     textEl.className = 'text-sm font-bold text-yellow-400';
                 }
                 if (containerEl) containerEl.className = 'mb-4 p-3 rounded-xl bg-yellow-900/30 border border-yellow-600';
             } else {
-                // Error or couldn't verify
-                if (iconEl) iconEl.className = 'fas fa-exclamation-circle text-slate-400';
+                // Couldn't verify
+                if (iconEl) iconEl.className = 'fas fa-minus-circle text-slate-400';
                 if (textEl) {
-                    textEl.innerText = 'Vérification impossible';
+                    textEl.innerText = 'Vérification indisponible';
                     textEl.className = 'text-sm font-bold text-slate-400';
                 }
             }
         } catch (error) {
             console.error('Dictionary check error:', error);
-            if (iconEl) iconEl.className = 'fas fa-exclamation-circle text-slate-400';
-            if (textEl) textEl.innerText = 'Erreur de vérification';
+            if (iconEl) iconEl.className = 'fas fa-minus-circle text-slate-400';
+            if (textEl) {
+                textEl.innerText = 'Erreur de vérification';
+                textEl.className = 'text-sm font-bold text-slate-400';
+            }
         }
     }
 
     /**
-     * Enregistre un vote
-     * @param {boolean} voteVal
+     * Enregistre un vote et finalise immédiatement
+     * @param {boolean} voteVal - true pour OUI, false pour NON
      */
     castInterimVote(voteVal) {
         if (!this.pendingReview) return;
 
-        const pid = this.players[this.currentPlayerIndex].id;
-        const isAnon = getEl('anon-toggle').checked;
-
-        this.pendingReview.votes[pid] = { val: voteVal, anon: isAnon };
-
         getEl('modal-vote-interim').classList.add('hidden');
 
-        // Move to next voter
-        this.nextVoter();
+        // Apply points based on vote
+        const pts = this.pendingReview.word.length;
+        const author = this.players[this.pendingReview.authorIndex];
+
+        if (author) {
+            if (voteVal) {
+                author.score += pts;
+                showToast(`${author.name} gagne ${pts} points !`, 'success');
+            } else {
+                author.score -= pts;
+                showToast(`${author.name} perd ${pts} points !`, 'error');
+            }
+        }
+
+        this.pendingReview = null;
+        this.updateUI();
+
+        // Proceed to next round
+        this.proceedToNextRound();
     }
 
     /**
@@ -867,7 +913,8 @@ class Game {
             this.finalizeReview();
             this.proceedToNextRound();
         } else {
-            this.showScreen('screen-interstitial');
+            // Show vote modal directly
+            this.checkVoteRequired();
         }
     }
 
@@ -890,11 +937,12 @@ class Game {
         }
 
         if (!foundNext) {
-            // All votes collected
+            // All votes collected - finalize and proceed to next round
             this.finalizeReview();
             this.proceedToNextRound();
         } else {
-            this.showScreen('screen-interstitial');
+            // Show vote modal directly for next voter
+            this.checkVoteRequired();
         }
     }
 
@@ -950,11 +998,16 @@ class Game {
      * Confirme l'identité du joueur
      */
     confirmIdentity() {
-        if (this.isFinalVotingPhase) {
-            this.checkVoteRequired();
-        } else {
-            this.showScreen('screen-play');
+        // Check if there's a pending review that needs voting
+        if (this.pendingReview) {
+            // Check if this player needs to vote
+            if (this.checkVoteRequired()) {
+                return; // Vote modal is shown, wait for vote
+            }
         }
+
+        // No vote needed, show play screen
+        this.showScreen('screen-play');
     }
 
     // ==========================================
